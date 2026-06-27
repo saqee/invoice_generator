@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ash Luxury Transportation – Invoice Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #f0f0f0;
+      padding: 20px;
+      color: #222;
+    }
+
+    h1.page-title {
+      text-align: center;
+      font-size: 22px;
+      margin-bottom: 18px;
+      color: #333;
+      letter-spacing: 1px;
+    }
+
+    .form-card {
+      background: #fff;
+      border-radius: 10px;
+      padding: 28px 32px;
+      max-width: 700px;
+      margin: 0 auto 30px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+    }
+
+    .form-card h2 {
+      font-size: 16px;
+      color: #b8972a;
+      margin-bottom: 18px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      border-bottom: 2px solid #b8972a;
+      padding-bottom: 8px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px 20px;
+    }
+
+    .form-grid .full { grid-column: 1 / -1; }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #555;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      border: 1.5px solid #ddd;
+      border-radius: 6px;
+      padding: 9px 12px;
+      font-size: 14px;
+      color: #222;
+      outline: none;
+      transition: border-color 0.2s;
+      font-family: inherit;
+    }
+
+    input:focus, textarea:focus, select:focus { border-color: #b8972a; }
+    textarea { resize: vertical; min-height: 60px; }
+
+    .btn-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 22px;
+      justify-content: center;
+    }
+
+    button {
+      padding: 11px 28px;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+      transition: opacity 0.2s;
+    }
+    button:hover { opacity: 0.88; }
+    .btn-preview  { background: #1a1a1a; color: #fff; }
+    .btn-download { background: #b8972a; color: #fff; }
+
+    /* ── INVOICE ── */
+    #invoice-wrapper { max-width: 780px; margin: 0 auto; }
+
+    #invoice {
+      background: #fff;
+      color: #222;
+      border-radius: 8px;
+      overflow: visible;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+      font-family: 'Segoe UI', Arial, sans-serif;
+    }
+
+    /* Use TABLE layout for header so html2pdf renders it reliably */
+    .inv-header {
+      width: 100%;
+      border-collapse: collapse;
+      border-bottom: 2px solid #b8972a;
+    }
+
+    .inv-header-left {
+      background: #fff;
+      padding: 30px 24px 24px;
+      width: 58%;
+      vertical-align: middle;
+    }
+
+    .inv-logo {
+      font-family: "Roboto Condensed", sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: #1a1a1a;
+      text-transform: uppercase;
+      line-height: 1.2;
+    }
+
+    .inv-logo .llc { color: #b8972a; font-size: 13px; vertical-align: super; }
+
+    .inv-tagline {
+      display: inline-block;
+      border: 1.5px solid #b8972a;
+      color: #b8972a;
+      background: #000;
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 3px;
+      margin: 10px 0 8px;
+      letter-spacing: 0.5px;
+    }
+
+    .inv-services {
+      font-size: 11px;
+      color: #666;
+      font-weight: bold;
+      font-style: italic;
+    }
+
+    .inv-header-right {
+      background: #1a1a1a;
+      padding: 24px 22px;
+      color: #fff;
+      vertical-align: top;
+      width: 42%;
+    }
+
+    .inv-header-right .label {
+      font-size: 10px;
+      color: #b8972a;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .inv-phone {
+      font-size: 20px;
+      font-weight: 900;
+      color: #fff;
+      margin-bottom: 14px;
+      letter-spacing: 1px;
+    }
+
+    .why-title {
+      font-size: 10px;
+      color: #b8972a;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .why-list { list-style: none; padding: 0; }
+    .why-list li {
+      font-size: 11px;
+      color: #ccc;
+      padding: 2px 0 2px 14px;
+      position: relative;
+    }
+    .why-list li::before {
+      content: '•';
+      position: absolute;
+      left: 0;
+      color: #b8972a;
+    }
+
+    .inv-number-bar {
+      text-align: right;
+      padding: 12px 30px;
+      border-bottom: 1px solid #eee;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #222;
+    }
+    .inv-number-bar span { color: #b8972a; font-size: 18px; }
+
+    .inv-table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 2px solid #b8972a;
+    }
+
+    .inv-table td {
+      padding: 16px 20px;
+      vertical-align: middle;
+      border-bottom: 1px solid #eee;
+      font-size: 13px;
+    }
+
+    .inv-table td.inv-label {
+      background: #1a1a1a;
+      color: #fff;
+      font-weight: 700;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      width: 200px;
+      vertical-align: middle;
+    }
+
+    .inv-table tr:last-child td { border-bottom: none; }
+
+    .inv-amount { font-size: 26px; font-weight: 900; color: #1a1a1a; }
+    .inv-paid   { font-size: 14px; font-weight: 700; color: #b8972a; }
+
+    .inv-footer-tagline {
+      text-align: center;
+      padding: 16px 20px 8px;
+      font-style: italic;
+      font-size: 15px;
+      color: #333;
+      border-top: 1px solid #eee;
+      font-weight: 600;
+    }
+
+    .inv-footer-sub {
+      text-align: center;
+      font-size: 12px;
+      color: #888;
+      padding-bottom: 14px;
+      letter-spacing: 2px;
+    }
+
+    /* Use table for footer contact — reliable in pdf */
+    .inv-footer-contact {
+      width: 100%;
+      border-collapse: collapse;
+      border-top: 1px solid #eee;
+    }
+
+    .inv-footer-contact td {
+      padding: 12px 20px;
+      font-size: 11px;
+      color: #444;
+      vertical-align: top;
+      width: 33.33%;
+    }
+
+    .inv-footer-contact td strong {
+      display: block;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #b8972a;
+      margin-bottom: 4px;
+    }
+
+    .inv-notes {
+      border-top: 1px solid #eee;
+      padding: 12px 20px 16px;
+      background: #fafafa;
+    }
+
+    .inv-notes .notes-title {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #888;
+      margin-bottom: 8px;
+    }
+
+    .inv-notes .note-line {
+      font-size: 12px;
+      color: #444;
+      line-height: 1.7;
+      margin-bottom: 3px;
+    }
+
+    .inv-notes .note-bullet {
+      font-size: 12px;
+      color: #444;
+      line-height: 1.7;
+      margin-bottom: 3px;
+      padding-left: 14px;
+    }
+
+    .inv-notes .note-bullet::before {
+      content: '• ';
+      color: #b8972a;
+      font-weight: bold;
+      margin-left: -14px;
+    }
+  </style>
+</head>
+<body>
+
+<h1 class="page-title">🚗 Ash Luxury Transportation — Invoice Generator</h1>
+
+<!-- FORM -->
+<div class="form-card">
+  <h2>Fill Invoice Details</h2>
+  <div class="form-grid">
+
+    <div>
+      <label>Invoice Number</label>
+      <input type="text" id="f_invoice" value="1613/2026" placeholder="e.g. 1613/2026">
+    </div>
+    <div>
+      <label>Travel Date</label>
+      <input type="text" id="f_date" value="06/26/2026 (Friday)" placeholder="MM/DD/YYYY (Day)">
+    </div>
+
+    <div class="full">
+      <label>Passenger Name</label>
+      <input type="text" id="f_name" value="MR Sachin Raghunath Patil" placeholder="Full name">
+    </div>
+
+    <div class="full">
+      <label>Pickup Location</label>
+      <input type="text" id="f_pickup" value="McNamara Terminal (International Arrival), DTW Airport, Michigan" placeholder="Pickup address">
+    </div>
+
+    <div class="full">
+      <label>Drop-off Location</label>
+      <input type="text" id="f_dropoff" value="Sonesta ES Suites Warren (30120 N Civic Center Dr, Warren, MI)" placeholder="Drop-off address">
+    </div>
+
+    <div>
+      <label>Total Distance</label>
+      <input type="text" id="f_distance" value="49 Miles" placeholder="e.g. 49 Miles">
+    </div>
+    <div>
+      <label>Total Trip Time</label>
+      <input type="text" id="f_time" value="1 Hour 59 Minutes" placeholder="e.g. 1 Hour 30 Minutes">
+    </div>
+
+    <div class="full">
+      <label>Route Note (optional)</label>
+      <input type="text" id="f_route" value="Route via I-94 E / Michigan Avenue corridor due to construction traffic" placeholder="Route details">
+    </div>
+
+    <div>
+      <label>Total Amount ($)</label>
+      <input type="number" id="f_amount" value="170" placeholder="170">
+    </div>
+    <div>
+      <label>Payment Type</label>
+      <select id="f_payment">
+        <option value="Cash Paid (PAID IN FULL)">Cash – Paid in Full</option>
+        <option value="Card Paid (PAID IN FULL)">Card – Paid in Full</option>
+        <option value="Zelle Paid (PAID IN FULL)">Zelle – Paid in Full</option>
+        <option value="Venmo Paid (PAID IN FULL)">Venmo – Paid in Full</option>
+        <option value="Balance Due">Balance Due</option>
+      </select>
+    </div>
+
+    <div class="full">
+      <label>Notes</label>
+      <textarea id="f_notes">Full payment received upfront via Cash. Balance Due: $0.00.
+• Account managed under official business operations of Ash Luxury Transportation LLC</textarea>
+    </div>
+
+  </div>
+
+  <div class="btn-row">
+    <button class="btn-preview" onclick="generateInvoice()">👁 Preview Invoice</button>
+    <button class="btn-download" onclick="downloadPDF()">⬇ Download PDF</button>
+  </div>
+</div>
+
+<!-- INVOICE PREVIEW -->
+<div id="invoice-wrapper">
+  <div id="invoice">
+
+    <!-- HEADER — using <table> so html2pdf renders correctly -->
+    <table class="inv-header">
+      <tr>
+        <td class="inv-header-left">
+          <div class="inv-logo">Ash Luxury Transportation <span class="llc">LLC</span></div>
+          <div class="inv-tagline">Serving all over USA with <strong>Comfortable Luxurious SUVs</strong></div>
+          <div class="inv-services">Airport &nbsp;•&nbsp; Long/Short Trips &nbsp;•&nbsp; Special Events</div>
+        </td>
+        <td class="inv-header-right">
+          <div class="label">CALL / TEXT / WHATSAPP</div>
+          <div class="inv-phone">+1 313-775-9062</div>
+          <div class="why-title">WHY CHOOSE US?</div>
+          <ul class="why-list">
+            <li>All payment types accepted &amp; receipts provided</li>
+            <li>Highly competitive &amp; transparent fixed rates</li>
+            <li>NO booking, waiting, or cancellation fees</li>
+            <li>24/7 direct communication line with drivers</li>
+          </ul>
+        </td>
+      </tr>
+    </table>
+
+    <!-- Invoice Number -->
+    <div class="inv-number-bar">INVOICE NO: &nbsp;<span id="d_invoice">1613/2026</span></div>
+
+    <!-- Main Table -->
+    <table class="inv-table">
+      <tr>
+        <td class="inv-label">Passenger Name</td>
+        <td id="d_name">MR Sachin Raghunath Patil</td>
+      </tr>
+      <tr>
+        <td class="inv-label">Pickup &amp; Drop Off Address</td>
+        <td>
+          <span id="d_pickup">McNamara Terminal (International Arrival), DTW Airport, Michigan</span>
+          <br><br>
+          <strong>to</strong> <span id="d_dropoff">Sonesta ES Suites Warren (30120 N Civic Center Dr, Warren, MI)</span>
+        </td>
+      </tr>
+      <tr>
+        <td class="inv-label">Total Time &amp; Miles<br><small style="font-weight:400;color:#aaa;">(Time &amp; Date)</small></td>
+        <td>
+          <strong>Total Distance:</strong> <span id="d_distance">49 Miles</span><br>
+          <strong>Total Trip Time:</strong> <span id="d_time">1 Hour 59 Minutes</span>
+          <span id="d_route_wrap"> (<span id="d_route"></span>)</span><br>
+          <strong>Travel Date:</strong> <span id="d_date">06/26/2026 (Friday)</span>
+        </td>
+      </tr>
+      <tr>
+        <td class="inv-label">Total Amount</td>
+        <td><div class="inv-amount">$<span id="d_amount">170.00</span></div></td>
+      </tr>
+      <tr>
+        <td class="inv-label">Payment Type</td>
+        <td><div class="inv-paid" id="d_payment">Cash Paid (PAID IN FULL)</div></td>
+      </tr>
+    </table>
+
+    <!-- Footer tagline -->
+    <div class="inv-footer-tagline">Thank You for Riding with Ash Transportation</div>
+    <div class="inv-footer-sub">Safe &nbsp;•&nbsp; Reliable &nbsp;•&nbsp; On Time</div>
+
+    <!-- Contact row — table for PDF reliability -->
+    <table class="inv-footer-contact">
+      <tr>
+        <td><strong>📍 Address</strong>2583 Cunningham Ave<br>Warren, MI USA</td>
+        <td><strong>📞 Phone</strong>313-775-9062</td>
+        <td><strong>✉ Email &amp; Web</strong>CallASH4ride@gmail.com<br>AshLuxuryTransport.com</td>
+      </tr>
+    </table>
+
+    <!-- Notes -->
+    <div class="inv-notes">
+      <div class="notes-title">Notes / Invoice Status</div>
+      <div id="d_notes_display"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  window.onload = generateInvoice;
+
+  function val(id) { return document.getElementById(id).value.trim(); }
+
+  function generateInvoice() {
+    document.getElementById('d_invoice').textContent  = val('f_invoice');
+    document.getElementById('d_name').textContent     = val('f_name');
+    document.getElementById('d_pickup').textContent   = val('f_pickup');
+    document.getElementById('d_dropoff').textContent  = val('f_dropoff');
+    document.getElementById('d_distance').textContent = val('f_distance');
+    document.getElementById('d_time').textContent     = val('f_time');
+    document.getElementById('d_date').textContent     = val('f_date');
+    document.getElementById('d_amount').textContent   = parseFloat(val('f_amount')).toFixed(2);
+    document.getElementById('d_payment').textContent  = val('f_payment');
+
+    // Route note
+    const route = val('f_route');
+    const routeWrap = document.getElementById('d_route_wrap');
+    if (route) {
+      document.getElementById('d_route').textContent = route;
+      routeWrap.style.display = 'inline';
+    } else {
+      routeWrap.style.display = 'none';
+    }
+
+    // Notes — avoid position:absolute (breaks pdf), use ::before instead
+    const notesRaw = document.getElementById('f_notes').value || '';
+    const lines = notesRaw.split(/\r?\n/);
+    let html = '';
+    lines.forEach(line => {
+      const trimmed = line.trim();
+      if (!trimmed) return;
+      if (trimmed.startsWith('•') || trimmed.startsWith('-')) {
+        const text = trimmed.replace(/^[•\-]\s*/, '');
+        html += `<div class="note-bullet">${text}</div>`;
+      } else {
+        html += `<div class="note-line">${trimmed}</div>`;
+      }
+    });
+    document.getElementById('d_notes_display').innerHTML = html || '<div class="note-line" style="color:#888;">—</div>';
+  }
+
+  function downloadPDF() {
+    generateInvoice();
+
+    const invoiceHTML = document.getElementById('invoice').outerHTML;
+
+    const printPage = `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #fff; font-family: 'Segoe UI', Arial, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+    @page { margin: 8mm; size: A4 portrait; }
+    @media print {
+      body { margin: 0; padding: 0; }
+      #invoice { box-shadow: none !important; border-radius: 0 !important; width: 100% !important; }
+    }
+
+    #invoice { width: 100%; background: #fff; color: #222; font-family: 'Segoe UI', Arial, sans-serif; }
+
+    /* HEADER */
+    .inv-header { width: 100%; border-collapse: collapse; border-bottom: 2px solid #b8972a; }
+    .inv-header-left { background: #fff !important; padding: 30px 24px 24px; width: 58%; vertical-align: middle; }
+    .inv-header-right { background: #1a1a1a !important; padding: 24px 22px; color: #fff; vertical-align: top; width: 42%; }
+
+    .inv-logo { font-family: "Roboto Condensed", sans-serif; font-size: 22px; font-weight: 700; color: #1a1a1a; text-transform: uppercase; line-height: 1.2; }
+    .inv-logo .llc { color: #b8972a !important; font-size: 13px; vertical-align: super; }
+
+    .inv-tagline { display: inline-block; border: 1.5px solid #b8972a; color: #b8972a !important; background: #000 !important; font-size: 11px; padding: 4px 10px; border-radius: 3px; margin: 10px 0 8px; letter-spacing: 0.5px; }
+    .inv-services { font-size: 11px; color: #666; font-weight: bold; font-style: italic; }
+
+    .inv-header-right .label { font-size: 10px; color: #b8972a !important; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
+    .inv-phone { font-size: 20px; font-weight: 900; color: #fff !important; margin-bottom: 14px; letter-spacing: 1px; }
+    .why-title { font-size: 10px; color: #b8972a !important; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; }
+    .why-list { list-style: none; padding: 0; }
+    .why-list li { font-size: 11px; color: #ccc !important; padding: 2px 0 2px 14px; position: relative; }
+    .why-list li::before { content: '•'; position: absolute; left: 0; color: #b8972a !important; }
+
+    /* INVOICE NUMBER */
+    .inv-number-bar { text-align: right; padding: 12px 30px; border-bottom: 1px solid #eee; font-size: 14px; font-weight: 700; letter-spacing: 1px; color: #222; }
+    .inv-number-bar span { color: #b8972a !important; font-size: 18px; }
+
+    /* MAIN TABLE */
+    .inv-table { width: 100%; border-collapse: collapse; border: 2px solid #b8972a; }
+    .inv-table td { padding: 16px 20px; vertical-align: middle; border-bottom: 1px solid #eee; font-size: 13px; }
+    .inv-table td.inv-label { background: #1a1a1a !important; color: #fff !important; font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; width: 200px; vertical-align: middle; }
+    .inv-table tr:last-child td { border-bottom: none; }
+    .inv-amount { font-size: 26px; font-weight: 900; color: #1a1a1a; }
+    .inv-paid { font-size: 14px; font-weight: 700; color: #b8972a !important; }
+
+    /* FOOTER */
+    .inv-footer-tagline { text-align: center; padding: 16px 20px 8px; font-style: italic; font-size: 15px; color: #333; border-top: 1px solid #eee; font-weight: 600; }
+    .inv-footer-sub { text-align: center; font-size: 12px; color: #888; padding-bottom: 14px; letter-spacing: 2px; }
+    .inv-footer-contact { width: 100%; border-collapse: collapse; border-top: 1px solid #eee; }
+    .inv-footer-contact td { padding: 12px 20px; font-size: 11px; color: #444; vertical-align: top; width: 33.33%; }
+    .inv-footer-contact td strong { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: #b8972a !important; margin-bottom: 4px; }
+
+    /* NOTES */
+    .inv-notes { border-top: 1px solid #eee; padding: 12px 20px 16px; background: #fafafa !important; }
+    .notes-title { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #888; margin-bottom: 8px; }
+    .note-line { font-size: 12px; color: #444; line-height: 1.7; margin-bottom: 3px; }
+    .note-bullet { font-size: 12px; color: #444; line-height: 1.7; margin-bottom: 3px; padding-left: 14px; }
+    .note-bullet::before { content: '• '; color: #b8972a !important; font-weight: bold; margin-left: -14px; }
+  </style>
+</head>
+<body>
+  ${invoiceHTML}
+  <script>
+    window.onload = function() {
+      setTimeout(function() { window.print(); }, 1000);
+    };
+  <\/script>
+</body>
+</html>`;
+
+    const printWin = window.open('', '_blank', 'width=900,height=700');
+    printWin.document.open();
+    printWin.document.write(printPage);
+    printWin.document.close();
+  }
+</script>
+</body>
+</html>
